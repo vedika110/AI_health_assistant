@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Health Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #495057;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background: #f0f1f3;
+            color: #667eea;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="time"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="time"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .reminder-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .reminder-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .reminder-item span {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .reminder-item button {
+            padding: 8px 15px;
+            font-size: 0.85em;
+            background: #e74c3c;
+        }
+
+        .reminder-item button:hover {
+            background: #c0392b;
+        }
+
+        .message {
+            padding: 15px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .water-display {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .water-count {
+            font-size: 4em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .water-cups {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cup {
+            width: 60px;
+            height: 80px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #2c3e50;
+            font-weight: 600;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #2c3e50;
+            line-height: 1.6;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .chat-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .chat-input-group input {
+            flex: 1;
+        }
+
+        .bot-reply {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            min-height: 50px;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .tab-btn {
+                min-width: 120px;
+                padding: 12px 15px;
+                font-size: 0.85em;
+            }
+
+            .container {
+                border-radius: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            input[type="time"] {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏥 AI Health Assistant</h1>
+            <p>Your personal health companion</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'dashboard')">📊 Dashboard</button>
+            <button class="tab-btn" onclick="openTab(event, 'medicine')">💊 Medicine</button>
+            <button class="tab-btn" onclick="openTab(event, 'water')">💧 Water</button>
+            <button class="tab-btn" onclick="openTab(event, 'bmi')">⚖️ BMI</button>
+            <button class="tab-btn" onclick="openTab(event, 'tips')">🍎 Tips</button>
+            <button class="tab-btn" onclick="openTab(event, 'chatbot')">🤖 Chat</button>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="section-title">📊 Dashboard</div>
+                <p style="color: #666; margin-bottom: 30px;">Welcome to your health dashboard. Use the tabs above to navigate through different features.</p>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="label">Water Intake</div>
+                        <div class="value" id="dashWater">0</div>
+                        <div class="label">glasses today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Reminders</div>
+                        <div class="value" id="dashReminders">0</div>
+                        <div class="label">active reminders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Your BMI</div>
+                        <div class="value" id="dashBMI">--</div>
+                        <div class="label">last calculation</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medicine Reminder Tab -->
+            <div id="medicine" class="tab-content">
+                <div class="section-title">💊 Medicine Reminder</div>
+                
+                <div class="message" id="reminderMsg"></div>
+                
+                <div class="input-group">
+                    <input type="text" id="medicineName" placeholder="Medicine Name (e.g., Aspirin)">
+                    <input type="time" id="medTime">
+                    <button onclick="addReminder()">Add Reminder</button>
+                </div>
+
+                <h3 style="margin-top: 25px; color: #2c3e50;">📋 Your Reminders</h3>
+                <ul class="reminder-list" id="reminderList"></ul>
+            </div>
+
+            <!-- Water Tracker Tab -->
+            <div id="water" class="tab-content">
+                <div class="section-title">💧 Water Tracker</div>
+                
+                <div class="water-display">
+                    <div class="water-count" id="waterCount">0</div>
+                    <p style="color: #666; font-size: 1.1em; margin-bottom: 20px;">Glasses of water today</p>
+                    <button onclick="addWater()" style="padding: 15px 40px; font-size: 1.1em;">➕ Add Glass</button>
+                    <button onclick="resetWater()" style="padding: 15px 40px; font-size: 1.1em; background: #e74c3c; margin-left: 10px;">🔄 Reset</button>
+                </div>
+
+                <div style="margin-top: 30px; background: #f8f9fa; padding: 20px; border-radius: 12px; text-align: center; color: #666;">
+                    <p><strong>Daily Goal:</strong> 8 glasses (approximately 2 liters)</p>
+                    <p style="margin-top: 10px; font-size: 0.95em;">Keep yourself hydrated for better health!</p>
+                </div>
+            </div>
+
+            <!-- BMI Calculator Tab -->
+            <div id="bmi" class="tab-content">
+                <div class="section-title">⚖️ BMI Calculator</div>
+                
+                <div class="input-group">
+                    <input type="number" id="weight" placeholder="Weight (kg)" step="0.1">
+                    <input type="number" id="height" placeholder="Height (cm)" step="0.1">
+                    <button onclick="calculateBMI()">Calculate BMI</button>
+                </div>
+
+                <div id="bmiResult" class="result-box"></div>
+
+                <div style="margin-top: 30px; background: #f8f9fa; padding: 20px; border-radius: 12px;">
+                    <h3 style="color: #2c3e50; margin-bottom: 15px;">📌 BMI Categories</h3>
+                    <ul style="text-align: left; color: #666; line-height: 1.8;">
+                        <li><strong>Underweight:</strong> BMI less than 18.5</li>
+                        <li><strong>Normal Weight:</strong> BMI 18.5 - 24.9</li>
+                        <li><strong>Overweight:</strong> BMI 25 - 29.9</li>
+                        <li><strong>Obese:</strong> BMI 30 or more</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Health Tips Tab -->
+            <div id="tips" class="tab-content">
+                <div class="section-title">🍎 Health Tips</div>
+                
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <button onclick="showTip()" style="padding: 15px 40px; font-size: 1.1em;">Get Daily Tip 💡</button>
+                </div>
+
+                <div id="tip" class="tip-box">Click the button above to get a health tip!</div>
+            </div>
+
+            <!-- Chatbot Tab -->
+            <div id="chatbot" class="tab-content">
+                <div class="section-title">🤖 Health Chatbot</div>
+                
+                <p style="color: #666; margin-bottom: 20px;">Ask me anything about health and wellness!</p>
+
+                <div class="chat-box">
+                    <div class="chat-input-group">
+                        <input type="text" id="userInput" placeholder="Ask about water, exercise, sleep...">
+                        <button onclick="chatbot()">Send</button>
+                    </div>
+                    <div id="botReply" class="bot-reply">Hi! How can I help you today?</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Import OpenAI SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/openai@4.24.0/index.min.js"></script>
+
+    <script>
+        // Initialize OpenAI API
+        const OPENAI_API_KEY = "";
+        let openai = null;
+        let conversationHistory = [];
+
+        // Initialize OpenAI API
+        async function initializeOpenAI() {
+            try {
+                // Note: In browser, we need to use a CORS proxy or backend
+                // For now, we'll set up for future use
+                console.log("OpenAI API configured");
+            } catch (error) {
+                console.error("Error initializing OpenAI API:", error);
+            }
+        }
+
+        // Tab Navigation
+        function openTab(evt, tabName) {
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => tab.classList.remove('active'));
+
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            document.getElementById('dashWater').textContent = water;
+            const reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+            document.getElementById('dashReminders').textContent = reminders.length;
+            const lastBMI = localStorage.getItem("lastBMI");
+            document.getElementById('dashBMI').textContent = lastBMI ? lastBMI : '--';
+        }
+
+        // ===== MEDICINE REMINDER FUNCTIONS =====
+        function addReminder() {
+            let medicine = document.getElementById("medicineName").value;
+            let time = document.getElementById("medTime").value;
+
+            if (medicine === "" || time === "") {
+                alert("Please fill all fields");
+                return;
+            }
+
+            let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+
+            reminders.push({
+                medicine: medicine,
+                time: time
+            });
+
+            localStorage.setItem("reminders", JSON.stringify(reminders));
+
+            document.getElementById("reminderMsg").innerHTML =
+                `✅ ${medicine} reminder set for ${time}`;
+            document.getElementById("reminderMsg").classList.add('show');
+
+            document.getElementById("medicineName").value = "";
+            document.getElementById("medTime").value = "";
+
+            displayReminders();
+            updateDashboard();
+
+            setTimeout(() => {
+                document.getElementById("reminderMsg").classList.remove('show');
+            }, 3000);
+        }
+
+        function displayReminders() {
+            let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+
+            let list = document.getElementById("reminderList");
+            list.innerHTML = "";
+
+            if (reminders.length === 0) {
+                list.innerHTML = "<p style='color: #999; text-align: center; padding: 20px;'>No reminders added yet</p>";
+                return;
+            }
+
+            reminders.forEach((reminder, index) => {
+                list.innerHTML += `
+                    <li class="reminder-item">
+                        <span>💊 ${reminder.medicine} at ${reminder.time}</span>
+                        <button onclick="deleteReminder(${index})">Delete</button>
+                    </li>
+                `;
+            });
+        }
+
+        function deleteReminder(index) {
+            let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+            reminders.splice(index, 1);
+            localStorage.setItem("reminders", JSON.stringify(reminders));
+            displayReminders();
+            updateDashboard();
+        }
+
+        // Medicine reminder check (every minute)
+        setInterval(() => {
+            let currentTime = new Date().toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            });
+
+            let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+
+            reminders.forEach(reminder => {
+                if (reminder.time === currentTime) {
+                    alert(`⏰ Time to take ${reminder.medicine}!`);
+                }
+            });
+        }, 60000);
+
+        // ===== WATER TRACKER FUNCTIONS =====
+        let water = localStorage.getItem("waterToday") ? parseInt(localStorage.getItem("waterToday")) : 0;
+
+        function addWater() {
+            water++;
+            localStorage.setItem("waterToday", water);
+            document.getElementById("waterCount").innerText = water;
+            updateDashboard();
+        }
+
+        function resetWater() {
+            if (confirm("Reset water count for today?")) {
+                water = 0;
+                localStorage.setItem("waterToday", "0");
+                document.getElementById("waterCount").innerText = "0";
+                updateDashboard();
+            }
+        }
+
+        // Reset water daily (at midnight)
+        setInterval(() => {
+            const lastReset = localStorage.getItem("lastWaterReset");
+            const today = new Date().toDateString();
+            if (lastReset !== today) {
+                water = 0;
+                localStorage.setItem("waterToday", "0");
+                localStorage.setItem("lastWaterReset", today);
+                document.getElementById("waterCount").innerText = "0";
+                updateDashboard();
+            }
+        }, 60000);
+
+        // ===== BMI CALCULATOR FUNCTIONS =====
+        function calculateBMI() {
+            let weight = parseFloat(document.getElementById("weight").value);
+            let heightCm = parseFloat(document.getElementById("height").value);
+
+            if (!weight || !heightCm) {
+                document.getElementById("bmiResult").innerHTML =
+                    "❌ Please enter both weight and height.";
+                return;
+            }
+
+            let heightM = heightCm / 100;
+            let bmi = weight / (heightM * heightM);
+            let category = "";
+            let categoryColor = "";
+
+            if (bmi < 18.5) {
+                category = "Underweight";
+                categoryColor = "#3498db";
+            }
+            else if (bmi < 25) {
+                category = "Normal Weight";
+                categoryColor = "#27ae60";
+            }
+            else if (bmi < 30) {
+                category = "Overweight";
+                categoryColor = "#f39c12";
+            }
+            else {
+                category = "Obese";
+                categoryColor = "#e74c3c";
+            }
+
+            localStorage.setItem("lastBMI", bmi.toFixed(2));
+            
+            document.getElementById("bmiResult").innerHTML =
+                `<div style="color: ${categoryColor};">
+                    <strong style="font-size: 1.5em;">BMI: ${bmi.toFixed(2)}</strong><br>
+                    <strong>Category: ${category}</strong>
+                </div>`;
+
+            updateDashboard();
+        }
+
+        // ===== HEALTH TIPS FUNCTIONS =====
+        const tips = [
+            "💧 Drink at least 8 glasses of water daily.",
+            "🏃 Exercise for 30 minutes every day.",
+            "🥗 Eat more fruits and vegetables.",
+            "😴 Get 7-8 hours of sleep.",
+            "🚫 Avoid excessive junk food.",
+            "🧘 Practice meditation for mental health.",
+            "🚴 Try to walk 10,000 steps daily.",
+            "🥗 Eat a balanced diet with all nutrients.",
+            "☀️ Get some sunlight exposure daily.",
+            "🤝 Maintain social connections for mental wellness."
+        ];
+
+        function showTip() {
+            let random = Math.floor(Math.random() * tips.length);
+            document.getElementById("tip").innerHTML = tips[random];
+        }
+
+        // ===== CHATBOT FUNCTIONS =====
+        async function chatbot() {
+            let input = document.getElementById("userInput").value.trim();
+            
+            if (input === "") {
+                alert("Please ask me something!");
+                return;
+            }
+
+            // Show loading message
+            document.getElementById("botReply").innerHTML = "🤔 Thinking...";
+            document.getElementById("userInput").value = "";
+
+            try {
+                // Add user message to history
+                conversationHistory.push({
+                    role: "user",
+                    content: input
+                });
+
+                // Call OpenAI API
+                const response = await fetch("https://api.openai.com/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${OPENAI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-3.5-turbo",
+                        messages: [
+                            {
+                                role: "system",
+                                content: "You are a helpful health and wellness assistant. Provide accurate, friendly, and practical health advice. Keep responses concise and under 150 words. Focus on wellness, exercise, nutrition, sleep, and general health tips."
+                            },
+                            ...conversationHistory
+                        ],
+                        max_tokens: 200,
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const assistantMessage = data.choices[0].message.content;
+
+                // Add assistant response to history
+                conversationHistory.push({
+                    role: "assistant",
+                    content: assistantMessage
+                });
+
+                // Keep only last 10 messages for context
+                if (conversationHistory.length > 10) {
+                    conversationHistory = conversationHistory.slice(-10);
+                }
+
+                document.getElementById("botReply").innerHTML = assistantMessage;
+            } catch (error) {
+                console.error("Error calling OpenAI API:", error);
+                // Use fallback response if API fails
+                useFallbackChatbot(input);
+            }
+        }
+
+        function useFallbackChatbot(input) {
+            let response = "";
+
+            if (input.includes("water")) {
+                response = "💧 Drink at least 2-3 liters of water daily. Your body needs proper hydration for optimal functioning.";
+            }
+            else if (input.includes("exercise")) {
+                response = "🏃 Try to exercise for at least 30 minutes every day. This can be walking, running, yoga, or any physical activity you enjoy.";
+            }
+            else if (input.includes("sleep")) {
+                response = "😴 Adults should get 7-8 hours of sleep. Good sleep is crucial for immune system, mental health, and overall wellness.";
+            }
+            else if (input.includes("diet") || input.includes("food")) {
+                response = "🥗 Maintain a balanced diet with fruits, vegetables, proteins, and whole grains. Avoid processed and junk food.";
+            }
+            else if (input.includes("weight") || input.includes("bmi")) {
+                response = "⚖️ Use the BMI calculator tab to calculate your BMI. A healthy BMI is between 18.5 and 24.9.";
+            }
+            else if (input.includes("stress") || input.includes("mental")) {
+                response = "🧘 Practice meditation, yoga, or deep breathing exercises to reduce stress. Mental health is as important as physical health.";
+            }
+            else {
+                response = "📋 Please consult a healthcare professional for detailed medical advice. I can help with general wellness tips!";
+            }
+
+            document.getElementById("botReply").innerHTML = response;
+        }
+
+        // Allow Enter key to send chat
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById("userInput").addEventListener("keypress", function(e) {
+                if (e.key === "Enter") {
+                    chatbot();
+                }
+            });
+        });
+
+        // Initialize on page load
+        window.onload = function() {
+            displayReminders();
+            document.getElementById("waterCount").innerText = water;
+            updateDashboard();
+
+            // Set today's date for water reset
+            const today = new Date().toDateString();
+            const lastReset = localStorage.getItem("lastWaterReset");
+            if (!lastReset) {
+                localStorage.setItem("lastWaterReset", today);
+            }
+
+            // Initialize OpenAI API
+            initializeOpenAI();
+        };
+    </script>
+
+</body>
+</html>
